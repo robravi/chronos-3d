@@ -22,4 +22,8 @@
     <ProjectReference Include="..\Chronos.Api\Chronos.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\Chronos.Api\catalog.json" Link="catalog.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

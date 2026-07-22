@@ -1,0 +1,43 @@
+{
+  "basePrice": 4800,
+  "components": {
+    "caseMaterial": {
+      "steel": { "label": "Polished Steel", "price": 0 },
+      "titanium": { "label": "Brushed Titanium", "price": 900 },
+      "roseGold": { "label": "Rose Gold", "price": 7400 },
+      "carbon": { "label": "Forged Carbon", "price": 2600 }
+    },
+    "strapType": {
+      "oyster": { "label": "Oyster Bracelet", "price": 1200 },
+      "alligator": { "label": "Alligator Leather", "price": 650 },
+      "nato": { "label": "NATO Nylon", "price": 0 }
+    },
+    "strapColor": {
+      "steel": { "label": "Steel", "price": 0 },
+      "black": { "label": "Noir", "price": 0 },
+      "brown": { "label": "Cognac", "price": 40 },
+      "olive": { "label": "Olive", "price": 0 },
+      "navy": { "label": "Navy", "price": 0 },
+      "bond": { "label": "Bond Stripe", "price": 25 }
+    },
+    "dialColor": {
+      "sunburstBlue": { "label": "Sunburst Blue", "price": 350 },
+      "matteBlack": { "label": "Matte Black", "price": 0 },
+      "opalineWhite": { "label": "Opaline White", "price": 200 }
+    },
+    "markerStyle": {
+      "applied": { "label": "Applied Indexes", "price": 0 },
+      "roman": { "label": "Roman Numerals", "price": 280 }
+    },
+    "bezelType": {
+      "plain": { "label": "Polished", "price": 0 },
+      "fluted": { "label": "Fluted", "price": 850 },
+      "tachymeter": { "label": "Tachymeter", "price": 500 }
+    }
+  },
+  "strapColorsByType": {
+    "oyster": ["steel"],
+    "alligator": ["black", "brown"],
+    "nato": ["black", "olive", "navy", "bond"]
+  }
+}

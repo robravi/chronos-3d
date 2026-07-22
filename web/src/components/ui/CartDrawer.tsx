@@ -1,8 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useState } from "react";
+import { apiEnabled } from "@/lib/api";
 import { BASE_PRICE, CATALOG, computePrice, type WatchConfig } from "@/lib/catalog";
 import { useConfiguratorStore } from "@/store/useConfiguratorStore";
+import { useCatalogWarmup, useReserveMutation, useServerQuote } from "@/store/useWatchApi";
 
 const formatUsd = (value: number) =>
   value.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
@@ -16,14 +19,43 @@ const LINE_ITEMS: { key: keyof WatchConfig; label: string }[] = [
   { key: "strapColor", label: "Strap Color" },
 ];
 
+const COMPONENT_LABELS: Record<string, string> = {
+  caseMaterial: "Case",
+  bezelType: "Bezel",
+  dialColor: "Dial",
+  markerStyle: "Markers",
+  strapType: "Strap",
+  strapColor: "Strap Color",
+};
+
 /**
- * Order summary slide-over. The .NET API wires in here (authoritative quote +
- * add-to-cart mutation); until then the client catalog prices the summary.
+ * Order summary slide-over. With the .NET API configured, totals are
+ * server-verified (TanStack Query) and reservation is a real mutation;
+ * without it, the client catalog prices everything (demo mode).
  */
 export function CartDrawer() {
   const config = useConfiguratorStore((state) => state.config);
   const cartOpen = useConfiguratorStore((state) => state.cartOpen);
   const setCartOpen = useConfiguratorStore((state) => state.setCartOpen);
+
+  useCatalogWarmup();
+  const quote = useServerQuote(config, cartOpen);
+  const reserve = useReserveMutation();
+  const [demoReserved, setDemoReserved] = useState(false);
+
+  // A fresh drawer session shouldn't show a previous order confirmation.
+  useEffect(() => {
+    if (cartOpen) {
+      reserve.reset();
+      setDemoReserved(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cartOpen]);
+
+  const reserved = reserve.isSuccess || demoReserved;
+
+  const serverLines = quote.data?.lines;
+  const total = quote.data?.total ?? computePrice(config);
 
   return (
     <AnimatePresence>
@@ -61,42 +93,101 @@ export function CartDrawer() {
             <div className="mt-6 flex-1 overflow-y-auto">
               <div className="flex justify-between border-b border-white/8 py-3 text-sm">
                 <span className="text-ivory/60">Chronos Calibre One</span>
-                <span className="tabular-nums text-ivory/85">{formatUsd(BASE_PRICE)}</span>
+                <span className="tabular-nums text-ivory/85">
+                  {formatUsd(quote.data?.basePrice ?? BASE_PRICE)}
+                </span>
               </div>
-              {LINE_ITEMS.map(({ key, label }) => {
-                const option = (CATALOG[key] as Record<string, { label: string; price: number }>)[
-                  config[key]
-                ];
-                return (
-                  <div key={key} className="flex justify-between border-b border-white/8 py-3 text-sm">
-                    <span className="text-ivory/60">
-                      {label}
-                      <span className="ml-2 text-ivory/85">{option.label}</span>
+
+              {serverLines
+                ? serverLines.map((line) => (
+                    <div
+                      key={line.component}
+                      className="flex justify-between border-b border-white/8 py-3 text-sm"
+                    >
+                      <span className="text-ivory/60">
+                        {COMPONENT_LABELS[line.component] ?? line.component}
+                        <span className="ml-2 text-ivory/85">{line.label}</span>
+                      </span>
+                      <span className="tabular-nums text-ivory/85">
+                        {line.price > 0 ? formatUsd(line.price) : "—"}
+                      </span>
+                    </div>
+                  ))
+                : LINE_ITEMS.map(({ key, label }) => {
+                    const option = (
+                      CATALOG[key] as Record<string, { label: string; price: number }>
+                    )[config[key]];
+                    return (
+                      <div
+                        key={key}
+                        className="flex justify-between border-b border-white/8 py-3 text-sm"
+                      >
+                        <span className="text-ivory/60">
+                          {label}
+                          <span className="ml-2 text-ivory/85">{option.label}</span>
+                        </span>
+                        <span className="tabular-nums text-ivory/85">
+                          {option.price > 0 ? formatUsd(option.price) : "—"}
+                        </span>
+                      </div>
+                    );
+                  })}
+
+              {reserved && (
+                <div className="mt-5 rounded-xl border border-gold/40 bg-gold/5 p-4">
+                  <p className="font-serif text-lg text-gold">Reserved</p>
+                  <p className="mt-1 text-sm text-ivory/80">
+                    Order{" "}
+                    <span className="tabular-nums text-ivory">
+                      {reserve.data?.orderId ?? "CHR-DEMO"}
                     </span>
-                    <span className="tabular-nums text-ivory/85">
-                      {option.price > 0 ? formatUsd(option.price) : "—"}
-                    </span>
-                  </div>
-                );
-              })}
+                  </p>
+                  <p className="mt-1 text-xs text-ivory/50">
+                    {reserve.data
+                      ? `Held for 48 hours · Total ${formatUsd(reserve.data.quote.total)}`
+                      : "Demo reservation — no API connected"}
+                  </p>
+                </div>
+              )}
+              {reserve.isError && (
+                <p className="mt-4 text-xs text-red-400/90">
+                  Reservation failed: {(reserve.error as Error).message}
+                </p>
+              )}
             </div>
 
             <div className="border-t border-gold/25 pt-4">
               <div className="flex items-baseline justify-between">
-                <span className="text-[11px] uppercase tracking-[0.24em] text-ivory/40">Total</span>
+                <span className="text-[11px] uppercase tracking-[0.24em] text-ivory/40">
+                  Total
+                  {apiEnabled && (
+                    <span className="ml-2 normal-case tracking-normal text-gold/70">
+                      {quote.data ? "· server-verified" : quote.isFetching ? "· verifying…" : ""}
+                    </span>
+                  )}
+                </span>
                 <span className="font-serif text-2xl tabular-nums text-ivory">
-                  {formatUsd(computePrice(config))}
+                  {formatUsd(total)}
                 </span>
               </div>
               <button
                 type="button"
+                disabled={reserve.isPending || reserved}
+                onClick={() => (apiEnabled ? reserve.mutate(config) : setDemoReserved(true))}
                 className="mt-4 w-full rounded-full bg-gold py-3 text-xs font-semibold uppercase
-                           tracking-[0.2em] text-[#0d0d10] transition-opacity hover:opacity-90"
+                           tracking-[0.2em] text-[#0d0d10] transition-opacity hover:opacity-90
+                           disabled:cursor-default disabled:opacity-60"
               >
-                Reserve This Configuration
+                {reserve.isPending
+                  ? "Reserving…"
+                  : reserved
+                    ? "Reserved ✓"
+                    : "Reserve This Configuration"}
               </button>
               <p className="mt-3 text-center text-[10px] text-ivory/35">
-                Pricing verified at checkout · Handmade to order
+                {apiEnabled
+                  ? "Pricing verified at checkout · Handmade to order"
+                  : "Demo mode · connect the API for live reservations"}
               </p>
             </div>
           </motion.div>
