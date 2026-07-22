@@ -31,7 +31,7 @@ export function PriceBar() {
   }, [price, motionValue]);
 
   return (
-    <div className="border-t border-gold/20 px-6 py-4">
+    <div className="border-t border-gold/20 bg-[#0d0d10] px-7 py-4">
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="text-[10px] uppercase tracking-[0.24em] text-ivory/40">Total</p>

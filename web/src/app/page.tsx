@@ -2,35 +2,48 @@ import { SceneCanvas } from "@/components/scene/SceneCanvas";
 import { CartDrawer } from "@/components/ui/CartDrawer";
 import { ConfiguratorPanel } from "@/components/ui/ConfiguratorPanel";
 import { ShareButton } from "@/components/ui/ShareButton";
+import { StageCaption } from "@/components/ui/StageCaption";
 
+/**
+ * Layout follows the leading-configurator pattern: the watch owns a dedicated
+ * stage column that the controls never overlap — a fixed right rail on
+ * desktop, a bottom sheet on mobile. The stage wrapper is the single place
+ * that manages the watch's position and cursor behavior.
+ */
 export default function Home() {
   return (
-    <main className="relative h-dvh w-full overflow-hidden bg-[#0a0a0c]">
-      {/* 3D stage — full viewport, the watch is always the hero. */}
-      <div className="absolute inset-0">
+    <main
+      className="flex h-dvh w-full flex-col overflow-hidden bg-[#0a0a0c]
+                 md:grid md:grid-cols-[minmax(0,1fr)_400px]"
+    >
+      {/* Stage — the watch is always centered in this wrapper. */}
+      <section className="relative min-h-0 flex-1 md:h-full" aria-label="Watch preview">
         <SceneCanvas />
-      </div>
 
-      {/* Brand mark. */}
-      <header className="pointer-events-none absolute left-6 top-6 z-10 md:left-10 md:top-8">
-        <h1 className="font-serif text-2xl tracking-[0.34em] text-ivory">CHRONOS</h1>
-        <p className="mt-1 text-[10px] uppercase tracking-[0.3em] text-gold/70">
-          Bespoke Atelier · Genève
-        </p>
-      </header>
+        {/* Brand mark. */}
+        <header className="pointer-events-none absolute left-6 top-6 z-10 md:left-10 md:top-8">
+          <h1 className="font-serif text-2xl tracking-[0.34em] text-ivory">CHRONOS</h1>
+          <p className="mt-1 text-[10px] uppercase tracking-[0.3em] text-gold/70">
+            Calibre One · Genève
+          </p>
+        </header>
 
-      {/* Controls: side panel on desktop, bottom sheet on mobile. */}
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[46dvh]
-                   md:inset-x-auto md:bottom-6 md:right-6 md:top-24 md:h-auto md:w-[370px]"
+        {/* Current configuration + share, anchored to the stage. */}
+        <div className="pointer-events-none absolute bottom-6 left-6 z-10 flex flex-col gap-3 md:bottom-8 md:left-10">
+          <StageCaption />
+          <div>
+            <ShareButton />
+          </div>
+        </div>
+      </section>
+
+      {/* Controls rail. */}
+      <section
+        className="h-[44dvh] border-t border-gold/15 md:h-full md:border-l md:border-t-0"
+        aria-label="Configurator"
       >
         <ConfiguratorPanel />
-      </div>
-
-      {/* Share the exact configuration — the URL carries it. */}
-      <div className="pointer-events-none absolute bottom-[48dvh] left-6 z-10 md:bottom-8 md:left-10">
-        <ShareButton />
-      </div>
+      </section>
 
       <CartDrawer />
     </main>

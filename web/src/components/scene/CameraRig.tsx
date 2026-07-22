@@ -7,19 +7,15 @@ import * as THREE from "three";
 import { CAMERA_TARGETS } from "@/lib/cameraTargets";
 import { useConfiguratorStore } from "@/store/useConfiguratorStore";
 
-interface CameraRigProps {
-  /** Responsive framing shift (desktop panel right / mobile sheet bottom). */
-  offset: [number, number, number];
-}
-
 const GLIDE = 0.6;
 
 /**
  * Glides the camera to the selected part's viewpoint with critically-damped
  * springs. The rig only steers while a move is in flight — the moment the
- * user grabs the controls, it lets go.
+ * user grabs the controls, it lets go. (The stage wrapper owns framing, so
+ * targets need no responsive offsets.)
  */
-export function CameraRig({ offset }: CameraRigProps) {
+export function CameraRig() {
   const camera = useThree((state) => state.camera);
   const controls = useThree((state) => state.controls) as unknown as {
     target: THREE.Vector3;
@@ -37,10 +33,10 @@ export function CameraRig({ offset }: CameraRigProps) {
 
   useEffect(() => {
     const target = CAMERA_TARGETS[focusPart ?? "default"];
-    destination.current.position.set(...target.position).add(new THREE.Vector3(...offset));
-    destination.current.lookAt.set(...target.lookAt).add(new THREE.Vector3(...offset));
+    destination.current.position.set(...target.position);
+    destination.current.lookAt.set(...target.lookAt);
     destination.current.active = true;
-  }, [focusPart, offset]);
+  }, [focusPart]);
 
   useEffect(() => {
     // User grabbed the controls — abort any in-flight glide.

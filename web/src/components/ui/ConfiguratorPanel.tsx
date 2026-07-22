@@ -30,20 +30,16 @@ export function ConfiguratorPanel() {
   const setFocusPart = useConfiguratorStore((state) => state.setFocusPart);
 
   return (
-    <aside
-      className="no-scrollbar pointer-events-auto flex h-full flex-col overflow-hidden
-                 border-t border-gold/20 bg-[#0d0d10]/85 backdrop-blur-xl
-                 md:rounded-2xl md:border md:border-gold/15"
-    >
-      <header className="border-b border-gold/15 px-6 pb-4 pt-5">
+    <aside className="no-scrollbar flex h-full flex-col overflow-hidden bg-[#0d0d10]">
+      <header className="border-b border-white/8 px-7 pb-5 pt-6">
         <h2 className="font-serif text-xl tracking-[0.28em] text-ivory">ATELIER</h2>
-        <p className="mt-1 text-[11px] uppercase tracking-[0.22em] text-ivory/40">
+        <p className="mt-1.5 text-[10px] uppercase tracking-[0.26em] text-ivory/35">
           Compose your timepiece
         </p>
       </header>
 
       <motion.div
-        className="no-scrollbar flex-1 overflow-y-auto px-6 py-4"
+        className="no-scrollbar flex-1 overflow-y-auto px-7 py-4"
         initial="hidden"
         animate="visible"
         variants={{ visible: { transition: { staggerChildren: 0.06 } } }}
@@ -59,7 +55,7 @@ export function ConfiguratorPanel() {
           return (
             <motion.section
               key={section.key}
-              className="border-b border-white/5 py-4 last:border-b-0"
+              className="border-b border-white/5 py-5 last:border-b-0"
               variants={{
                 hidden: { opacity: 0, y: 14 },
                 visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" } },

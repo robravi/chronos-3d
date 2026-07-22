@@ -1,6 +1,6 @@
 "use client";
 
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { easing } from "maath";
 import { animate, useMotionValue } from "motion/react";
 import { useEffect, useRef } from "react";
@@ -14,6 +14,11 @@ import { Hands } from "./Hands";
 import { Strap } from "./Strap";
 
 const IDLE_DELAY_SECONDS = 3;
+
+/** Inline cursor on the canvas element — overrides the wrapper's grab hand. */
+function setCanvasCursor(canvas: HTMLCanvasElement, cursor: string) {
+  canvas.style.cursor = cursor;
+}
 
 /**
  * The full timepiece. Built in "dial-up" local space (+Y = dial normal),
@@ -31,6 +36,7 @@ const IDLE_DELAY_SECONDS = 3;
 export function WatchModel() {
   const config = useConfiguratorStore((state) => state.config);
   const setFocusPart = useConfiguratorStore((state) => state.setFocusPart);
+  const canvas = useThree((state) => state.gl.domElement);
 
   const rigRef = useRef<THREE.Group>(null);
   const idleClock = useRef(0);
@@ -42,6 +48,18 @@ export function WatchModel() {
     const controls = animate(entrance, 1, { duration: 1.8, ease: [0.16, 1, 0.3, 1] });
     return () => controls.stop();
   }, [entrance]);
+
+  // A drag in progress always shows the closed hand, even over a part.
+  useEffect(
+    () =>
+      useConfiguratorStore.subscribe(
+        (state) => state.interacting,
+        (interacting) => {
+          if (interacting) setCanvasCursor(canvas, "");
+        },
+      ),
+    [canvas],
+  );
 
   // Physical "settle" on every option change — the watch reacts to being modified.
   useEffect(() => {
@@ -88,7 +106,13 @@ export function WatchModel() {
   });
 
   return (
-    <group ref={rigRef}>
+    <group
+      ref={rigRef}
+      onPointerOver={() => {
+        if (!useConfiguratorStore.getState().interacting) setCanvasCursor(canvas, "pointer");
+      }}
+      onPointerOut={() => setCanvasCursor(canvas, "")}
+    >
       <group rotation={[Math.PI / 2 - 0.12, 0, 0]}>
         <Case material={config.caseMaterial} onSelect={() => setFocusPart("case")} />
         <Bezel

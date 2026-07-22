@@ -3,22 +3,32 @@
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import { ControlsHint } from "@/components/ui/ControlsHint";
 import { ConfigUrlSync } from "@/store/ConfigUrlSync";
+import { useConfiguratorStore } from "@/store/useConfiguratorStore";
 
 /**
  * The R3F canvas is client-only (WebGL). The page shell around it stays
  * server-rendered for SEO; this boundary is where the 3D world hydrates in,
  * behind a branded veil that lifts once the GL context is live.
+ *
+ * This wrapper also owns cursor direction for the stage: an open hand
+ * invites rotation, a closed hand confirms it, and parts raise a pointer
+ * (set on the canvas element itself from inside the scene).
  */
 const WatchScene = dynamic(() => import("./WatchScene"), { ssr: false });
 
 export function SceneCanvas() {
   const [ready, setReady] = useState(false);
+  const interacting = useConfiguratorStore((state) => state.interacting);
 
   return (
-    <div className="relative h-full w-full">
+    <div
+      className={`relative h-full w-full ${interacting ? "cursor-grabbing" : "cursor-grab"}`}
+    >
       <ConfigUrlSync />
       <WatchScene onReady={() => setTimeout(() => setReady(true), 350)} />
+      {ready && <ControlsHint />}
 
       <AnimatePresence>
         {!ready && (
