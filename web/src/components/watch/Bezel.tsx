@@ -30,7 +30,7 @@ export function Bezel({ type, caseMaterial, onSelect }: BezelProps) {
     return new THREE.LatheGeometry(profile, 96);
   }, []);
 
-  const fluteGeometry = useMemo(() => new THREE.BoxGeometry(0.05, 0.04, 0.11), []);
+  const fluteGeometry = useMemo(() => new THREE.BoxGeometry(0.062, 0.04, 0.13), []);
 
   const fluteAngles = useMemo(
     () =>
@@ -50,14 +50,16 @@ export function Bezel({ type, caseMaterial, onSelect }: BezelProps) {
     >
       <mesh geometry={ringGeometry} material={metal} />
 
-      {/* Fluted: ring of outward-tilted facets that scatter light like the real thing. */}
-      {fluteAngles.map((angle) => (
+      {/* Fluted: tightly packed facets lying on the bezel slope, spun ±45°
+          alternately so adjacent facets mirror different light strips — the
+          alternating sparkle of real fluting. */}
+      {fluteAngles.map((angle, index) => (
         <group key={angle} rotation={[0, angle, 0]}>
           <mesh
             geometry={fluteGeometry}
             material={metal}
-            position={[0, 0.1, 0.88]}
-            rotation={[-0.6, 0, Math.PI / 4]}
+            position={[0, 0.08, 0.86]}
+            rotation={[-1.05, 0, (index % 2 === 0 ? 1 : -1) * (Math.PI / 4)]}
           />
         </group>
       ))}
