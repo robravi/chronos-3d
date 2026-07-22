@@ -3,7 +3,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { easing } from "maath";
 import { animate, useMotionValue } from "motion/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { useConfiguratorStore } from "@/store/useConfiguratorStore";
 import { Bezel } from "./Bezel";
@@ -18,6 +18,20 @@ const IDLE_DELAY_SECONDS = 3;
 /** Inline cursor on the canvas element — overrides the wrapper's grab hand. */
 function setCanvasCursor(canvas: HTMLCanvasElement, cursor: string) {
   canvas.style.cursor = cursor;
+}
+
+/** motion/react's useReducedMotion needs its provider context — inside the
+ * R3F renderer we read the media query directly instead. */
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return reduced;
 }
 
 /**
@@ -43,11 +57,16 @@ export function WatchModel() {
   const entrance = useMotionValue(0);
   const pulse = useMotionValue(0);
   const isFirstConfig = useRef(true);
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
+    if (reducedMotion) {
+      entrance.set(1);
+      return;
+    }
     const controls = animate(entrance, 1, { duration: 1.8, ease: [0.16, 1, 0.3, 1] });
     return () => controls.stop();
-  }, [entrance]);
+  }, [entrance, reducedMotion]);
 
   // A drag in progress always shows the closed hand, even over a part.
   useEffect(
@@ -67,10 +86,11 @@ export function WatchModel() {
       isFirstConfig.current = false;
       return;
     }
+    if (reducedMotion) return;
     pulse.set(1);
     const controls = animate(pulse, 0, { type: "spring", stiffness: 170, damping: 11 });
     return () => controls.stop();
-  }, [config, pulse]);
+  }, [config, pulse, reducedMotion]);
 
   useFrame((state, delta) => {
     const rig = rigRef.current;
@@ -78,7 +98,7 @@ export function WatchModel() {
 
     const { interacting, focusPart } = useConfiguratorStore.getState();
     const settled = entrance.get() >= 0.999;
-    const idleAllowed = settled && !interacting && focusPart === null;
+    const idleAllowed = settled && !interacting && focusPart === null && !reducedMotion;
     idleClock.current = idleAllowed ? idleClock.current + delta : 0;
 
     const enter = entrance.get();

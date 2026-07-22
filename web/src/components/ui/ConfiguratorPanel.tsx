@@ -29,6 +29,31 @@ export function ConfiguratorPanel() {
   const setOption = useConfiguratorStore((state) => state.setOption);
   const setFocusPart = useConfiguratorStore((state) => state.setFocusPart);
 
+  // Radio-group keyboard model: arrows move the selection within a section,
+  // focus follows the newly checked option after React re-renders.
+  const handleOptionKeys = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    section: Section,
+    options: readonly string[],
+    selected: string,
+  ) => {
+    const step =
+      event.key === "ArrowRight" || event.key === "ArrowDown"
+        ? 1
+        : event.key === "ArrowLeft" || event.key === "ArrowUp"
+          ? -1
+          : 0;
+    if (step === 0) return;
+    event.preventDefault();
+    const group = event.currentTarget.closest('[role="radiogroup"]');
+    const next = options[(options.indexOf(selected) + step + options.length) % options.length];
+    setOption(section.key, next as never);
+    setFocusPart(section.focus);
+    requestAnimationFrame(() => {
+      group?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus();
+    });
+  };
+
   return (
     <aside className="no-scrollbar flex h-full flex-col overflow-hidden bg-[#0d0d10]">
       <header className="border-b border-white/8 px-7 pb-5 pt-6">
@@ -72,15 +97,24 @@ export function ConfiguratorPanel() {
                 <span className="font-serif text-sm text-ivory/85">{catalog[selected].label}</span>
               </button>
 
-              <div className="mt-3 flex flex-wrap items-center gap-2.5">
+              <div
+                role="radiogroup"
+                aria-label={section.label}
+                className="mt-3 flex flex-wrap items-center gap-2.5"
+              >
                 {options.map((option) =>
                   section.kind === "swatch" ? (
                     <button
                       key={option}
                       type="button"
+                      role="radio"
                       title={`${catalog[option].label} ${formatDelta(catalog[option].price)}`}
-                      aria-label={catalog[option].label}
-                      aria-pressed={selected === option}
+                      aria-label={`${catalog[option].label}${
+                        catalog[option].price > 0 ? `, ${formatDelta(catalog[option].price)}` : ""
+                      }`}
+                      aria-checked={selected === option}
+                      tabIndex={selected === option ? 0 : -1}
+                      onKeyDown={(event) => handleOptionKeys(event, section, options, selected)}
                       onClick={() => {
                         setOption(section.key, option as never);
                         setFocusPart(section.focus);
@@ -96,7 +130,10 @@ export function ConfiguratorPanel() {
                     <button
                       key={option}
                       type="button"
-                      aria-pressed={selected === option}
+                      role="radio"
+                      aria-checked={selected === option}
+                      tabIndex={selected === option ? 0 : -1}
+                      onKeyDown={(event) => handleOptionKeys(event, section, options, selected)}
                       onClick={() => {
                         setOption(section.key, option as never);
                         setFocusPart(section.focus);

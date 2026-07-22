@@ -1,6 +1,8 @@
-# Chronos 3D — Luxury Watch Configurator
+# Chronos 3D — Luxury Watch Collection & Configurator
 
-A production-grade, real-time 3D product configurator. Design a bespoke timepiece — case metal, bezel, dial, markers, strap — with live server-verified pricing, cinematic camera work, and a shareable URL for every configuration.
+A production-grade, real-time 3D e-commerce experience: a **collection page** of eight curated editions (`/`) flowing into a **3D configurator** (`/atelier`) — case metal, bezel, dial, markers, strap — with live server-verified pricing, cinematic camera work, and a shareable URL for every configuration.
+
+The listing costs almost nothing architecturally because **the URL is the configuration**: each collection card is a name, a pre-rendered still, and a deep link like `/atelier?case=roseGold&dial=opalineWhite&…`. Cards are rendered by `web/scripts/render-editions.mjs` through the atelier's `?studio=1` mode (bare stage, reduced-motion emulated for deterministic frames) — no photography, no second 3D pipeline.
 
 **Every part of the watch is procedural.** There is no downloaded 3D asset: the case is a lathe profile, the fluted bezel is 96 alternating mirror facets, the Roman numerals are built from metal bars, the sunburst dial's highlight sweeps because of a generated radial anisotropy map. Total 3D asset weight: **0 KB**.
 
@@ -70,8 +72,8 @@ flowchart LR
 
 | | |
 |---|---|
-| ![Steel fluted](docs/screenshots/steel-fluted-ui.png) | ![Carbon tachymeter](docs/screenshots/carbon-tachymeter.png) |
-| ![Server-verified cart](docs/screenshots/cart-server-verified.png) | |
+| ![The collection](docs/screenshots/collection-grid.png) | ![Steel fluted](docs/screenshots/steel-fluted-ui.png) |
+| ![Carbon tachymeter](docs/screenshots/carbon-tachymeter.png) | ![Server-verified cart](docs/screenshots/cart-server-verified.png) |
 
 ## Running locally
 

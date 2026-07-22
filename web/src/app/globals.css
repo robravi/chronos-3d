@@ -26,3 +26,10 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Keyboard focus is always visible — gold, offset, following the control's shape. */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: inherit;
+}

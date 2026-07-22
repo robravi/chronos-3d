@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Keeps the dev badge out of the studio-mode edition renders.
+  devIndicators: false,
 };
 
 export default nextConfig;

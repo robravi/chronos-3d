@@ -32,11 +32,14 @@ export const CASE_MATERIAL_DEFS: Record<CaseMaterial, MetalDef> = {
   titanium: {
     color: "#9ba0a6",
     metalness: 1,
-    roughness: 0.34,
+    // No anisotropy on the curved case: the anisotropic lobe produces extreme
+    // HDR specular spikes at grazing angles that bloom smears into giant orbs.
+    // Roughness alone carries the brushed look; flat bracelet links keep theirs.
+    roughness: 0.45,
     clearcoat: 0,
     clearcoatRoughness: 0,
-    anisotropy: 0.8,
-    envMapIntensity: 1.1,
+    anisotropy: 0,
+    envMapIntensity: 1.0,
   },
   roseGold: {
     color: "#e0a17c",

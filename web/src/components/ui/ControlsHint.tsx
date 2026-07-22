@@ -43,7 +43,9 @@ export function ControlsHint() {
             exit={{ opacity: 0, transition: { duration: 0.5 } }}
             transition={{ duration: 0.7, ease: "easeOut" }}
           >
-            <span className="md:hidden">Drag to rotate&ensp;·&ensp;Tap a component</span>
+            <span className="md:hidden">
+              Drag to rotate&ensp;·&ensp;Pinch to zoom&ensp;·&ensp;Tap a component
+            </span>
             <span className="hidden md:inline">
               Drag to rotate&ensp;·&ensp;Scroll to zoom&ensp;·&ensp;Click a component to inspect
             </span>

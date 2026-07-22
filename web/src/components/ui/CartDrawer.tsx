@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiEnabled } from "@/lib/api";
 import { BASE_PRICE, CATALOG, computePrice, type WatchConfig } from "@/lib/catalog";
 import { useConfiguratorStore } from "@/store/useConfiguratorStore";
@@ -43,12 +43,31 @@ export function CartDrawer() {
   const reserve = useReserveMutation();
   const [demoReserved, setDemoReserved] = useState(false);
 
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<Element | null>(null);
+
   // Event-based reset: a fresh drawer session never shows a stale confirmation.
   const closeDrawer = () => {
     setCartOpen(false);
     reserve.reset();
     setDemoReserved(false);
+    // Hand focus back to whatever opened the drawer.
+    if (openerRef.current instanceof HTMLElement) openerRef.current.focus();
   };
+
+  // Dialog keyboard contract: focus moves into the drawer on open, Escape closes.
+  useEffect(() => {
+    if (!cartOpen) return;
+    openerRef.current = document.activeElement;
+    drawerRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeDrawer();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cartOpen]);
 
   const reserved = reserve.isSuccess || demoReserved;
 
@@ -69,8 +88,13 @@ export function CartDrawer() {
             onClick={closeDrawer}
           />
           <motion.div
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Order summary"
+            tabIndex={-1}
             className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col
-                       border-l border-gold/20 bg-[#0d0d10] px-7 py-6"
+                       border-l border-gold/20 bg-[#0d0d10] px-7 py-6 outline-none"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}

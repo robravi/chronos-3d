@@ -18,7 +18,7 @@ import { useConfiguratorStore } from "@/store/useConfiguratorStore";
  */
 const WatchScene = dynamic(() => import("./WatchScene"), { ssr: false });
 
-export function SceneCanvas() {
+export function SceneCanvas({ hideHint = false }: { hideHint?: boolean }) {
   const [ready, setReady] = useState(false);
   const interacting = useConfiguratorStore((state) => state.interacting);
 
@@ -28,7 +28,7 @@ export function SceneCanvas() {
     >
       <ConfigUrlSync />
       <WatchScene onReady={() => setTimeout(() => setReady(true), 350)} />
-      {ready && <ControlsHint />}
+      {ready && !hideHint && <ControlsHint />}
 
       <AnimatePresence>
         {!ready && (
