@@ -176,8 +176,8 @@ export function forgedCarbonTexture(): THREE.CanvasTexture {
 function drawAlligator(ctx: CanvasRenderingContext2D, size: number, base: string, highlight: string) {
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, size, size);
-  const columns = 6;
-  const rows = 9;
+  const columns = 4;
+  const rows = 5;
   const cellWidth = size / columns;
   const cellHeight = size / rows;
   for (let row = 0; row < rows; row++) {
@@ -206,7 +206,7 @@ export function alligatorTexture(color: "black" | "brown"): THREE.CanvasTexture 
       : { base: "#4a2c17", highlight: "#7a4a26" };
   return makeTexture(`alligator:${color}`, 512, (ctx, size) => {
     drawAlligator(ctx, size, palette.base, palette.highlight);
-  }, { repeat: [1, 3] });
+  }, { repeat: [1, 1.6] });
 }
 
 export function alligatorBumpMap(): THREE.CanvasTexture {
@@ -214,7 +214,7 @@ export function alligatorBumpMap(): THREE.CanvasTexture {
     "alligator:bump",
     512,
     (ctx, size) => drawAlligator(ctx, size, "#404040", "#e0e0e0"),
-    { colorSpace: THREE.NoColorSpace, repeat: [1, 3] },
+    { colorSpace: THREE.NoColorSpace, repeat: [1, 1.6] },
   );
 }
 

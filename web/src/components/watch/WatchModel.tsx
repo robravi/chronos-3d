@@ -126,7 +126,7 @@ export function WatchModel() {
           caseMaterial={config.caseMaterial}
           onSelect={() => setFocusPart("dial")}
         />
-        <Hands caseMaterial={config.caseMaterial} />
+        <Hands caseMaterial={config.caseMaterial} dialColor={config.dialColor} />
         <Crystal />
         <Strap
           type={config.strapType}

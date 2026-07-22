@@ -24,6 +24,7 @@ export function CameraRig() {
 
   const focusPart = useConfiguratorStore((state) => state.focusPart);
   const interacting = useConfiguratorStore((state) => state.interacting);
+  const viewResetNonce = useConfiguratorStore((state) => state.viewResetNonce);
 
   const destination = useRef({
     position: new THREE.Vector3(),
@@ -31,12 +32,14 @@ export function CameraRig() {
     active: false,
   });
 
+  // viewResetNonce re-arms the glide home even when focusPart is already null
+  // (the user orbited manually and hit Reset View).
   useEffect(() => {
     const target = CAMERA_TARGETS[focusPart ?? "default"];
     destination.current.position.set(...target.position);
     destination.current.lookAt.set(...target.lookAt);
     destination.current.active = true;
-  }, [focusPart]);
+  }, [focusPart, viewResetNonce]);
 
   useEffect(() => {
     // User grabbed the controls — abort any in-flight glide.

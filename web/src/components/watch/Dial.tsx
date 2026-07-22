@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three-stdlib";
 import type { CaseMaterial, DialColor, MarkerStyle } from "@/lib/catalog";
-import { accentMetalFor, DIAL_DEFS } from "@/lib/materials";
+import { dialAccentFor, DIAL_DEFS } from "@/lib/materials";
 import { dialTexture, radialAnisotropyMap } from "@/lib/textures";
 import { useAnimatedMaterial } from "./useAnimatedMaterial";
 
@@ -22,7 +22,7 @@ const MARKER_Y = 0.2;
 
 export function Dial({ color, markerStyle, caseMaterial, onSelect }: DialProps) {
   const def = DIAL_DEFS[color];
-  const accent = useAnimatedMaterial(accentMetalFor(caseMaterial));
+  const accent = useAnimatedMaterial(dialAccentFor(caseMaterial, color));
 
   const batonGeometry = useMemo(() => new RoundedBoxGeometry(0.05, 0.02, 0.16, 2, 0.008), []);
   const barGeometry = useMemo(() => new RoundedBoxGeometry(0.024, 0.02, 0.15, 2, 0.007), []);

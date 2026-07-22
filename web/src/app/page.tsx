@@ -1,6 +1,7 @@
 import { SceneCanvas } from "@/components/scene/SceneCanvas";
 import { CartDrawer } from "@/components/ui/CartDrawer";
 import { ConfiguratorPanel } from "@/components/ui/ConfiguratorPanel";
+import { ResetViewButton } from "@/components/ui/ResetViewButton";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { StageCaption } from "@/components/ui/StageCaption";
 
@@ -48,6 +49,11 @@ export default function Home() {
           <div>
             <ShareButton />
           </div>
+        </div>
+
+        {/* The way back after rotating/zooming. */}
+        <div className="pointer-events-none absolute bottom-6 right-6 z-10 md:bottom-8 md:right-10">
+          <ResetViewButton />
         </div>
       </section>
 

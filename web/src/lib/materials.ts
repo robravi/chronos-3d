@@ -101,3 +101,25 @@ export const DIAL_DEFS: Record<DialColor, DialDef> = {
 export function accentMetalFor(material: CaseMaterial): MetalDef {
   return material === "roseGold" ? CASE_MATERIAL_DEFS.roseGold : CASE_MATERIAL_DEFS.steel;
 }
+
+/** Dark rhodium — what white-dial pieces use so appliques stay legible. */
+const DARK_RHODIUM: MetalDef = {
+  color: "#33333b",
+  metalness: 1,
+  roughness: 0.22,
+  clearcoat: 0.5,
+  clearcoatRoughness: 0.1,
+  anisotropy: 0,
+  envMapIntensity: 1.2,
+};
+
+/**
+ * On-dial accents (markers, hands) are dial-aware: polished steel vanishes
+ * against opaline white, so light dials get dark rhodium instead. Rose gold
+ * keeps its warmth — it carries enough contrast on any dial.
+ */
+export function dialAccentFor(material: CaseMaterial, dial: DialColor): MetalDef {
+  if (material === "roseGold") return CASE_MATERIAL_DEFS.roseGold;
+  if (dial === "opalineWhite") return DARK_RHODIUM;
+  return CASE_MATERIAL_DEFS.steel;
+}

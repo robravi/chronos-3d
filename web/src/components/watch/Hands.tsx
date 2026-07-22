@@ -3,8 +3,8 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
-import type { CaseMaterial } from "@/lib/catalog";
-import { accentMetalFor } from "@/lib/materials";
+import type { CaseMaterial, DialColor } from "@/lib/catalog";
+import { dialAccentFor } from "@/lib/materials";
 import { useAnimatedMaterial } from "./useAnimatedMaterial";
 
 /** The classic catalogue pose. Seconds hand sweeps live. */
@@ -21,8 +21,14 @@ function handGeometry(halfWidth: number, length: number, tail: number) {
   return new THREE.ExtrudeGeometry(shape, { depth: 0.014, bevelEnabled: false });
 }
 
-export function Hands({ caseMaterial }: { caseMaterial: CaseMaterial }) {
-  const metal = useAnimatedMaterial(accentMetalFor(caseMaterial));
+export function Hands({
+  caseMaterial,
+  dialColor,
+}: {
+  caseMaterial: CaseMaterial;
+  dialColor: DialColor;
+}) {
+  const metal = useAnimatedMaterial(dialAccentFor(caseMaterial, dialColor));
   const secondsRef = useRef<THREE.Group>(null);
 
   const hourGeometry = useMemo(() => handGeometry(0.034, 0.34, 0.08), []);

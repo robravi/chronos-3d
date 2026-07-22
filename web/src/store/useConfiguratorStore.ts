@@ -15,12 +15,17 @@ interface ConfiguratorState {
   focusPart: FocusPart;
   /** True while the user is dragging OrbitControls; pauses idle motion. */
   interacting: boolean;
+  /** True once the camera has left the default framing (rotate/zoom/focus). */
+  cameraDirty: boolean;
+  /** Bumped by resetView so the rig re-glides home even when focusPart is already null. */
+  viewResetNonce: number;
   cartOpen: boolean;
 
   setOption: <K extends keyof WatchConfig>(key: K, value: WatchConfig[K]) => void;
   hydrate: (config: WatchConfig) => void;
   setFocusPart: (part: FocusPart) => void;
   setInteracting: (interacting: boolean) => void;
+  resetView: () => void;
   setCartOpen: (open: boolean) => void;
 }
 
@@ -29,6 +34,8 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
     config: DEFAULT_CONFIG,
     focusPart: null,
     interacting: false,
+    cameraDirty: false,
+    viewResetNonce: 0,
     cartOpen: false,
 
     setOption: (key, value) =>
@@ -45,8 +52,16 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
       }),
 
     hydrate: (config) => set({ config }),
-    setFocusPart: (focusPart) => set({ focusPart }),
-    setInteracting: (interacting) => set({ interacting }),
+    setFocusPart: (focusPart) =>
+      set((state) => ({ focusPart, cameraDirty: focusPart !== null || state.cameraDirty })),
+    setInteracting: (interacting) =>
+      set((state) => ({ interacting, cameraDirty: state.cameraDirty || interacting })),
+    resetView: () =>
+      set((state) => ({
+        focusPart: null,
+        cameraDirty: false,
+        viewResetNonce: state.viewResetNonce + 1,
+      })),
     setCartOpen: (cartOpen) => set({ cartOpen }),
   })),
 );
