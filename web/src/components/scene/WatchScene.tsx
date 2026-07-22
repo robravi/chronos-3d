@@ -5,6 +5,7 @@ import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect, useState } from "react";
 import { useConfiguratorStore } from "@/store/useConfiguratorStore";
 import { WatchModel } from "@/components/watch/WatchModel";
+import { CameraRig } from "./CameraRig";
 import { Effects } from "./Effects";
 import { Lighting } from "./Lighting";
 
@@ -13,7 +14,7 @@ import { Lighting } from "./Lighting";
  * (shift the look-at right so the watch moves left), mobile sheet sits at the
  * bottom (shift the look-at down so the watch rides high).
  */
-function useFramingTarget(): [number, number, number] {
+function useFramingOffset(): [number, number, number] {
   const [isDesktop, setIsDesktop] = useState(true);
   useEffect(() => {
     const query = window.matchMedia("(min-width: 768px)");
@@ -25,11 +26,11 @@ function useFramingTarget(): [number, number, number] {
   return isDesktop ? [0.75, 0, 0] : [0, -0.85, 0];
 }
 
-export default function WatchScene() {
+export default function WatchScene({ onReady }: { onReady?: () => void }) {
   const setInteracting = useConfiguratorStore((state) => state.setInteracting);
   const setFocusPart = useConfiguratorStore((state) => state.setFocusPart);
   const [effectsEnabled, setEffectsEnabled] = useState(true);
-  const framingTarget = useFramingTarget();
+  const framingOffset = useFramingOffset();
 
   return (
     <Canvas
@@ -37,6 +38,7 @@ export default function WatchScene() {
       dpr={[1, 2]}
       gl={{ antialias: true }}
       onPointerMissed={() => setFocusPart(null)}
+      onCreated={() => onReady?.()}
     >
       <color attach="background" args={["#0a0a0c"]} />
       <PerformanceMonitor
@@ -49,9 +51,9 @@ export default function WatchScene() {
           <Effects enabled={effectsEnabled} />
         </Suspense>
       </PerformanceMonitor>
+      <CameraRig offset={framingOffset} />
       <OrbitControls
         makeDefault
-        target={framingTarget}
         enableDamping
         dampingFactor={0.08}
         enablePan={false}

@@ -1,6 +1,7 @@
 import { SceneCanvas } from "@/components/scene/SceneCanvas";
 import { CartDrawer } from "@/components/ui/CartDrawer";
 import { ConfiguratorPanel } from "@/components/ui/ConfiguratorPanel";
+import { ShareButton } from "@/components/ui/ShareButton";
 
 export default function Home() {
   return (
@@ -24,6 +25,11 @@ export default function Home() {
                    md:inset-x-auto md:bottom-6 md:right-6 md:top-24 md:h-auto md:w-[370px]"
       >
         <ConfiguratorPanel />
+      </div>
+
+      {/* Share the exact configuration — the URL carries it. */}
+      <div className="pointer-events-none absolute bottom-[48dvh] left-6 z-10 md:bottom-8 md:left-10">
+        <ShareButton />
       </div>
 
       <CartDrawer />

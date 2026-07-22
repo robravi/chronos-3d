@@ -1,26 +1,42 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
+import { useState } from "react";
 import { ConfigUrlSync } from "@/store/ConfigUrlSync";
 
 /**
  * The R3F canvas is client-only (WebGL). The page shell around it stays
- * server-rendered for SEO; this boundary is where the 3D world hydrates in.
+ * server-rendered for SEO; this boundary is where the 3D world hydrates in,
+ * behind a branded veil that lifts once the GL context is live.
  */
-const WatchScene = dynamic(() => import("./WatchScene"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-full w-full items-center justify-center bg-[#0a0a0c]">
-      <p className="font-serif text-sm tracking-[0.4em] text-[#c9a961]">CHRONOS</p>
-    </div>
-  ),
-});
+const WatchScene = dynamic(() => import("./WatchScene"), { ssr: false });
 
 export function SceneCanvas() {
+  const [ready, setReady] = useState(false);
+
   return (
-    <div className="h-full w-full">
+    <div className="relative h-full w-full">
       <ConfigUrlSync />
-      <WatchScene />
+      <WatchScene onReady={() => setTimeout(() => setReady(true), 350)} />
+
+      <AnimatePresence>
+        {!ready && (
+          <motion.div
+            className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4
+                       bg-[#0a0a0c]"
+            exit={{ opacity: 0, transition: { duration: 0.9, ease: "easeInOut" } }}
+          >
+            <p className="font-serif text-xl tracking-[0.42em] text-ivory">CHRONOS</p>
+            <motion.div
+              className="h-px w-24 bg-gold/70"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 1.4, ease: "easeInOut", repeat: Infinity, repeatType: "mirror" }}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
