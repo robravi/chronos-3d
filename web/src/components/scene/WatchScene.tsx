@@ -22,7 +22,7 @@ export default function WatchScene({ onReady }: { onReady?: () => void }) {
       onPointerMissed={() => setFocusPart(null)}
       onCreated={() => onReady?.()}
     >
-      <color attach="background" args={["#0a0a0c"]} />
+      <color attach="background" args={["#060607"]} />
       <PerformanceMonitor
         onDecline={() => setEffectsEnabled(false)}
         onIncline={() => setEffectsEnabled(true)}

@@ -13,7 +13,7 @@ import { StageCaption } from "@/components/ui/StageCaption";
 export default function Home() {
   return (
     <main
-      className="flex h-dvh w-full flex-col overflow-hidden bg-[#0a0a0c]
+      className="flex h-dvh w-full flex-col overflow-hidden bg-[#060607]
                  md:grid md:grid-cols-[minmax(0,1fr)_400px]"
     >
       {/* Stage — the watch is always centered in this wrapper. */}
@@ -23,12 +23,26 @@ export default function Home() {
         {/* Brand mark. */}
         <header className="pointer-events-none absolute left-6 top-6 z-10 md:left-10 md:top-8">
           <h1 className="font-serif text-2xl tracking-[0.34em] text-ivory">CHRONOS</h1>
-          <p className="mt-1 text-[10px] uppercase tracking-[0.3em] text-gold/70">
-            Calibre One · Genève
-          </p>
+          <p className="mt-1 text-[10px] uppercase tracking-[0.3em] text-gold/70">Genève</p>
         </header>
 
-        {/* Current configuration + share, anchored to the stage. */}
+        {/* Oversized model name, deliberately cropped at the stage's bottom
+            edge and layered over the watch — the Jacob & Co. signature. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] select-none
+                     overflow-hidden text-center"
+        >
+          <p
+            className="translate-y-[5%] whitespace-nowrap font-serif text-[15vw] leading-none
+                       text-ivory/90 md:text-[7.5vw]"
+          >
+            CALIBRE ONE
+          </p>
+        </div>
+
+        {/* Current configuration + share, layered over the title like the
+            reference site's stage CTAs. */}
         <div className="pointer-events-none absolute bottom-6 left-6 z-10 flex flex-col gap-3 md:bottom-8 md:left-10">
           <StageCaption />
           <div>

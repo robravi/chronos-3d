@@ -34,7 +34,7 @@ export function SceneCanvas() {
         {!ready && (
           <motion.div
             className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4
-                       bg-[#0a0a0c]"
+                       bg-[#060607]"
             exit={{ opacity: 0, transition: { duration: 0.9, ease: "easeInOut" } }}
           >
             <p className="font-serif text-xl tracking-[0.42em] text-ivory">CHRONOS</p>

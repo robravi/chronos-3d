@@ -14,7 +14,7 @@ export function StageCaption() {
   ];
 
   return (
-    <p className="hidden text-[11px] uppercase tracking-[0.26em] text-ivory/50 md:block">
+    <p className="hidden text-[11px] uppercase tracking-[0.3em] text-ivory/75 md:block">
       {parts.join("  ·  ")}
     </p>
   );

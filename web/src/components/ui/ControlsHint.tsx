@@ -32,8 +32,9 @@ export function ControlsHint() {
   return (
     <AnimatePresence>
       {visible && !retired && (
-        /* Centering lives on this wrapper — Motion owns the child's transform. */
-        <div className="pointer-events-none absolute inset-x-0 bottom-20 z-10 flex justify-center md:bottom-8">
+        /* Top-center, clear of the oversized model name at the stage's foot.
+           Centering lives on this wrapper — Motion owns the child's transform. */
+        <div className="pointer-events-none absolute inset-x-0 top-20 z-10 flex justify-center md:top-8">
           <motion.p
             className="whitespace-nowrap rounded-full border border-white/10 bg-black/45 px-5
                        py-2 text-[11px] tracking-[0.14em] text-ivory/70 backdrop-blur-md"

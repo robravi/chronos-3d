@@ -45,6 +45,8 @@ flowchart LR
 - **The URL is the share model**: config hydrates from the query string on load and mirrors back via debounced `replaceState`. A configuration *is* a link.
 - **The server is the price authority**: the client's catalog gives instant optimistic totals; `/api/quote` re-validates and re-prices at cart time. Tampered or incompatible configs (a bracelet in Cognac leather) are rejected server-side with a 400 — covered by xUnit tests.
 
+**Stage design reference**: studied directly from Jacob & Co.'s live product pages — the pure-black void, the oversized baseline-cropped display serif layered over the watch, letterspaced uppercase micro-labels anchored to the stage corners, and pill CTAs sitting on top of the display type.
+
 ## The 3D details that sell the realism
 
 - **Jewelry lighting**: a custom `<Environment>` of long thin `Lightformer` softbox strips — they draw the elongated white streaks across polished metal that define watch photography. A broad dim front fill sits *behind the camera*, because face-on polished surfaces mirror whatever is there (without it, the head renders as a silhouette).
