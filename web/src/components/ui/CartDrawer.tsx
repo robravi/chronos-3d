@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { apiEnabled } from "@/lib/api";
 import { BASE_PRICE, CATALOG, computePrice, type WatchConfig } from "@/lib/catalog";
 import { useConfiguratorStore } from "@/store/useConfiguratorStore";
@@ -43,14 +43,12 @@ export function CartDrawer() {
   const reserve = useReserveMutation();
   const [demoReserved, setDemoReserved] = useState(false);
 
-  // A fresh drawer session shouldn't show a previous order confirmation.
-  useEffect(() => {
-    if (cartOpen) {
-      reserve.reset();
-      setDemoReserved(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cartOpen]);
+  // Event-based reset: a fresh drawer session never shows a stale confirmation.
+  const closeDrawer = () => {
+    setCartOpen(false);
+    reserve.reset();
+    setDemoReserved(false);
+  };
 
   const reserved = reserve.isSuccess || demoReserved;
 
@@ -68,7 +66,7 @@ export function CartDrawer() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setCartOpen(false)}
+            onClick={closeDrawer}
           />
           <motion.div
             className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col
@@ -82,7 +80,7 @@ export function CartDrawer() {
               <h2 className="font-serif text-xl tracking-[0.24em] text-ivory">YOUR CHRONOS</h2>
               <button
                 type="button"
-                onClick={() => setCartOpen(false)}
+                onClick={closeDrawer}
                 className="rounded-full border border-white/15 px-3 py-1 text-xs text-ivory/60
                            transition-colors hover:border-white/40 hover:text-ivory"
               >

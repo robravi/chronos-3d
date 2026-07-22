@@ -102,13 +102,18 @@ function RomanNumeral({
   const chars = numeral.split("");
   const totalWidth = chars.reduce((sum, char) => sum + CHAR_WIDTH[char], 0);
 
-  let cursor = -totalWidth / 2;
+  // Pure layout pre-pass: center of each glyph along the numeral's width.
+  const placed = chars.reduce<{ char: string; x: number }[]>((acc, char) => {
+    const cursor = acc.length
+      ? acc[acc.length - 1].x + CHAR_WIDTH[acc[acc.length - 1].char] / 2
+      : -totalWidth / 2;
+    acc.push({ char, x: cursor + CHAR_WIDTH[char] / 2 });
+    return acc;
+  }, []);
+
   return (
     <group position={position} scale={0.82}>
-      {chars.map((char, index) => {
-        const width = CHAR_WIDTH[char];
-        const x = cursor + width / 2;
-        cursor += width;
+      {placed.map(({ char, x }, index) => {
         return (
           <group key={index} position={[x, 0, 0]}>
             {char === "I" && <mesh geometry={barGeometry} material={material} />}

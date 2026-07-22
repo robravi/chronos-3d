@@ -18,6 +18,18 @@ export const metadata: Metadata = {
   title: "Chronos 3D — Bespoke Timepiece Configurator",
   description:
     "Design your own luxury watch in real-time 3D: case metals, dials, bezels and straps with live pricing.",
+  openGraph: {
+    title: "Chronos 3D — Bespoke Timepiece Configurator",
+    description:
+      "A real-time 3D luxury watch configurator. Every configuration has a shareable URL.",
+    images: ["/og.png"],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Chronos 3D — Bespoke Timepiece Configurator",
+    images: ["/og.png"],
+  },
 };
 
 export default function RootLayout({

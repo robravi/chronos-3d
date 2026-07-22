@@ -9,6 +9,15 @@ import { forgedCarbonTexture } from "@/lib/textures";
 
 const LERP_TIME = 0.22;
 
+/** Imperative three.js map swap — maps can't be lerped, colors carry the transition. */
+function syncCarbonMap(material: THREE.MeshPhysicalMaterial, useCarbonMap: boolean | undefined) {
+  const map = useCarbonMap ? forgedCarbonTexture() : null;
+  if (material.map !== map) {
+    material.map = map;
+    material.needsUpdate = true;
+  }
+}
+
 /**
  * Returns a MeshPhysicalMaterial that is smoothly damped toward the target
  * finish every frame — option swaps glide instead of popping. Share the
@@ -31,16 +40,8 @@ export function useAnimatedMaterial(target: MetalDef): THREE.MeshPhysicalMateria
 
   useEffect(() => () => material.dispose(), [material]);
 
-  // Texture maps can't be lerped — swap instantly, colors carry the transition.
-  useEffect(() => {
-    const map = target.useCarbonMap ? forgedCarbonTexture() : null;
-    if (material.map !== map) {
-      material.map = map;
-      material.needsUpdate = true;
-    }
-  }, [material, target]);
-
   useFrame((_, delta) => {
+    syncCarbonMap(material, target.useCarbonMap);
     easing.dampC(material.color, target.color, LERP_TIME, delta);
     easing.damp(material, "metalness", target.metalness, LERP_TIME, delta);
     easing.damp(material, "roughness", target.roughness, LERP_TIME, delta);
