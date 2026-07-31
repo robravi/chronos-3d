@@ -14,6 +14,10 @@ export const STRAP_COLORS = {
 export const DIAL_COLORS = ["sunburstBlue", "matteBlack", "opalineWhite"] as const;
 export const MARKER_STYLES = ["applied", "roman"] as const;
 export const BEZEL_TYPES = ["plain", "fluted", "tachymeter"] as const;
+export const ZODIAC_SIGNS = [
+  "none", "aries", "taurus", "gemini", "cancer", "leo", "virgo",
+  "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces",
+] as const;
 
 export type CaseMaterial = (typeof CASE_MATERIALS)[number];
 export type StrapType = (typeof STRAP_TYPES)[number];
@@ -21,6 +25,7 @@ export type StrapColor = (typeof STRAP_COLORS)[StrapType][number];
 export type DialColor = (typeof DIAL_COLORS)[number];
 export type MarkerStyle = (typeof MARKER_STYLES)[number];
 export type BezelType = (typeof BEZEL_TYPES)[number];
+export type ZodiacSign = (typeof ZODIAC_SIGNS)[number];
 
 export interface WatchConfig {
   caseMaterial: CaseMaterial;
@@ -29,6 +34,7 @@ export interface WatchConfig {
   dialColor: DialColor;
   markerStyle: MarkerStyle;
   bezelType: BezelType;
+  zodiacSign: ZodiacSign;
 }
 
 export const DEFAULT_CONFIG: WatchConfig = {
@@ -38,6 +44,7 @@ export const DEFAULT_CONFIG: WatchConfig = {
   dialColor: "sunburstBlue",
   markerStyle: "applied",
   bezelType: "fluted",
+  zodiacSign: "none",
 };
 
 export const BASE_PRICE = 4_800;
@@ -54,6 +61,7 @@ export const CATALOG: {
   dialColor: Record<DialColor, OptionMeta>;
   markerStyle: Record<MarkerStyle, OptionMeta>;
   bezelType: Record<BezelType, OptionMeta>;
+  zodiacSign: Record<ZodiacSign, OptionMeta>;
 } = {
   caseMaterial: {
     steel: { label: "Polished Steel", price: 0 },
@@ -88,6 +96,21 @@ export const CATALOG: {
     fluted: { label: "Fluted", price: 850 },
     tachymeter: { label: "Tachymeter", price: 500 },
   },
+  zodiacSign: {
+    none: { label: "None", price: 0 },
+    aries: { label: "Aries", price: 450 },
+    taurus: { label: "Taurus", price: 450 },
+    gemini: { label: "Gemini", price: 450 },
+    cancer: { label: "Cancer", price: 450 },
+    leo: { label: "Leo", price: 450 },
+    virgo: { label: "Virgo", price: 450 },
+    libra: { label: "Libra", price: 450 },
+    scorpio: { label: "Scorpio", price: 450 },
+    sagittarius: { label: "Sagittarius", price: 450 },
+    capricorn: { label: "Capricorn", price: 450 },
+    aquarius: { label: "Aquarius", price: 450 },
+    pisces: { label: "Pisces", price: 450 },
+  },
 };
 
 export function computePrice(config: WatchConfig): number {
@@ -98,7 +121,8 @@ export function computePrice(config: WatchConfig): number {
     CATALOG.strapColor[config.strapColor].price +
     CATALOG.dialColor[config.dialColor].price +
     CATALOG.markerStyle[config.markerStyle].price +
-    CATALOG.bezelType[config.bezelType].price
+    CATALOG.bezelType[config.bezelType].price +
+    CATALOG.zodiacSign[config.zodiacSign].price
   );
 }
 
@@ -115,6 +139,7 @@ const URL_KEYS: Record<keyof WatchConfig, string> = {
   dialColor: "dial",
   markerStyle: "markers",
   bezelType: "bezel",
+  zodiacSign: "zodiac",
 };
 
 export function configToSearchParams(config: WatchConfig): URLSearchParams {
@@ -140,5 +165,6 @@ export function configFromSearchParams(params: URLSearchParams): WatchConfig {
     dialColor: pick(URL_KEYS.dialColor, DIAL_COLORS, DEFAULT_CONFIG.dialColor),
     markerStyle: pick(URL_KEYS.markerStyle, MARKER_STYLES, DEFAULT_CONFIG.markerStyle),
     bezelType: pick(URL_KEYS.bezelType, BEZEL_TYPES, DEFAULT_CONFIG.bezelType),
+    zodiacSign: pick(URL_KEYS.zodiacSign, ZODIAC_SIGNS, DEFAULT_CONFIG.zodiacSign),
   };
 }

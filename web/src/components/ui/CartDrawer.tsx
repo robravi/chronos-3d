@@ -15,6 +15,7 @@ const LINE_ITEMS: { key: keyof WatchConfig; label: string }[] = [
   { key: "bezelType", label: "Bezel" },
   { key: "dialColor", label: "Dial" },
   { key: "markerStyle", label: "Markers" },
+  { key: "zodiacSign", label: "Zodiac" },
   { key: "strapType", label: "Strap" },
   { key: "strapColor", label: "Strap Color" },
 ];
@@ -24,6 +25,7 @@ const COMPONENT_LABELS: Record<string, string> = {
   bezelType: "Bezel",
   dialColor: "Dial",
   markerStyle: "Markers",
+  zodiacSign: "Zodiac",
   strapType: "Strap",
   strapColor: "Strap Color",
 };

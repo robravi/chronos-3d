@@ -7,7 +7,8 @@ public sealed record WatchConfiguration(
     string StrapColor,
     string DialColor,
     string MarkerStyle,
-    string BezelType);
+    string BezelType,
+    string ZodiacSign = "none");
 
 /// <summary>One priced component of a quote.</summary>
 public sealed record QuoteLine(string Component, string Option, string Label, decimal Price);

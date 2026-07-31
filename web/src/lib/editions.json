@@ -3,104 +3,120 @@
     "slug": "regate",
     "name": "Régate",
     "tagline": "Sunburst blue on steel — the flagship",
+    "audience": "him",
     "config": {
       "caseMaterial": "steel",
       "strapType": "oyster",
       "strapColor": "steel",
       "dialColor": "sunburstBlue",
       "markerStyle": "applied",
-      "bezelType": "fluted"
+      "bezelType": "fluted",
+      "zodiacSign": "none"
     }
   },
   {
     "slug": "heritage",
     "name": "Héritage",
     "tagline": "Rose gold and cognac — the dress classic",
+    "audience": "her",
     "config": {
       "caseMaterial": "roseGold",
       "strapType": "alligator",
       "strapColor": "brown",
       "dialColor": "opalineWhite",
       "markerStyle": "roman",
-      "bezelType": "plain"
+      "bezelType": "plain",
+      "zodiacSign": "none"
     }
   },
   {
     "slug": "nocturne",
     "name": "Nocturne",
     "tagline": "Forged carbon, blacked out, built for speed",
+    "audience": "him",
     "config": {
       "caseMaterial": "carbon",
       "strapType": "nato",
       "strapColor": "black",
       "dialColor": "matteBlack",
       "markerStyle": "applied",
-      "bezelType": "tachymeter"
+      "bezelType": "tachymeter",
+      "zodiacSign": "none"
     }
   },
   {
     "slug": "expedition",
     "name": "Expédition",
     "tagline": "Titanium and olive — the field instrument",
+    "audience": "him",
     "config": {
       "caseMaterial": "titanium",
       "strapType": "nato",
       "strapColor": "olive",
       "dialColor": "matteBlack",
       "markerStyle": "applied",
-      "bezelType": "plain"
+      "bezelType": "plain",
+      "zodiacSign": "none"
     }
   },
   {
     "slug": "souverain",
     "name": "Souverain",
     "tagline": "Full rose gold, fluted — the statement",
+    "audience": "her",
     "config": {
       "caseMaterial": "roseGold",
       "strapType": "oyster",
       "strapColor": "steel",
       "dialColor": "sunburstBlue",
       "markerStyle": "roman",
-      "bezelType": "fluted"
+      "bezelType": "fluted",
+      "zodiacSign": "none"
     }
   },
   {
     "slug": "meridien",
     "name": "Méridien",
     "tagline": "Opaline white on black alligator — quiet formality",
+    "audience": "her",
     "config": {
       "caseMaterial": "steel",
       "strapType": "alligator",
       "strapColor": "black",
       "dialColor": "opalineWhite",
       "markerStyle": "roman",
-      "bezelType": "plain"
+      "bezelType": "plain",
+      "zodiacSign": "none"
     }
   },
   {
     "slug": "escadrille",
     "name": "Escadrille",
     "tagline": "Bond stripes and a tachymeter — the aviator",
+    "audience": "him",
     "config": {
       "caseMaterial": "titanium",
       "strapType": "nato",
       "strapColor": "bond",
       "dialColor": "sunburstBlue",
       "markerStyle": "applied",
-      "bezelType": "tachymeter"
+      "bezelType": "tachymeter",
+      "zodiacSign": "none"
     }
   },
   {
     "slug": "obsidienne",
     "name": "Obsidienne",
     "tagline": "Carbon on black alligator — evening armor",
+    "audience": "her",
     "config": {
       "caseMaterial": "carbon",
       "strapType": "alligator",
       "strapColor": "black",
       "dialColor": "matteBlack",
       "markerStyle": "roman",
-      "bezelType": "plain"
+      "bezelType": "plain",
+      "zodiacSign": "none"
     }
   }
 ]

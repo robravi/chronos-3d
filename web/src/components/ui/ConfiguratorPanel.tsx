@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "motion/react";
-import { CATALOG, strapColorsFor, type WatchConfig } from "@/lib/catalog";
+import { CATALOG, strapColorsFor, type WatchConfig, type ZodiacSign } from "@/lib/catalog";
+import { ZODIAC_STYLES } from "@/lib/zodiac";
 import { useConfiguratorStore, type FocusPart } from "@/store/useConfiguratorStore";
 import { PriceBar } from "./PriceBar";
 import { SWATCH_STYLES } from "./swatchStyles";
@@ -18,6 +19,7 @@ const SECTIONS: Section[] = [
   { key: "bezelType", label: "Bezel", focus: "bezel", kind: "pill" },
   { key: "dialColor", label: "Dial", focus: "dial", kind: "swatch" },
   { key: "markerStyle", label: "Markers", focus: "dial", kind: "pill" },
+  { key: "zodiacSign", label: "Zodiac", focus: "dial", kind: "pill" },
   { key: "strapType", label: "Strap", focus: "strap", kind: "pill" },
   { key: "strapColor", label: "Strap Color", focus: "strap", kind: "swatch" },
 ];
@@ -144,6 +146,17 @@ export function ConfiguratorPanel() {
                           : "border-white/12 text-ivory/70 hover:border-white/35 hover:text-ivory"
                       }`}
                     >
+                      {/* Zodiac chips carry their sign's power color — the same
+                          ink the constellation glows in on the dial. */}
+                      {section.key === "zodiacSign" && option !== "none" && (
+                        <span
+                          aria-hidden
+                          className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle"
+                          style={{
+                            background: ZODIAC_STYLES[option as Exclude<ZodiacSign, "none">].color,
+                          }}
+                        />
+                      )}
                       {catalog[option].label}
                       {catalog[option].price > 0 && (
                         <span className="ml-1.5 text-[10px] text-ivory/40">

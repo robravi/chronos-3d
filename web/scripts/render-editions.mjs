@@ -21,6 +21,7 @@ const URL_KEYS = {
   dialColor: "dial",
   markerStyle: "markers",
   bezelType: "bezel",
+  zodiacSign: "zodiac",
 };
 
 await mkdir(new URL("../public/editions/", import.meta.url), { recursive: true });

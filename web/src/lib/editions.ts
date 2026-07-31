@@ -7,14 +7,22 @@ import { computePrice, configToSearchParams, type WatchConfig } from "./catalog"
  * the same catalog the atelier and the .NET API use — nothing can drift.
  */
 
+export type Audience = "him" | "her";
+
 export interface Edition {
   slug: string;
   name: string;
   tagline: string;
+  audience: Audience;
   config: WatchConfig;
 }
 
 export const EDITIONS = editionsData as Edition[];
+
+/** Editions for one audience, preserving collection order. */
+export function editionsFor(audience: Audience): Edition[] {
+  return EDITIONS.filter((edition) => edition.audience === audience);
+}
 
 /** Deep link into the atelier preloaded with this edition's configuration. */
 export function editionHref(edition: Edition): string {

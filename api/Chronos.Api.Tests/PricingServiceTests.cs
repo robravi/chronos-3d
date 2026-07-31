@@ -14,7 +14,8 @@ public class PricingServiceTests
         StrapColor: "steel",
         DialColor: "sunburstBlue",
         MarkerStyle: "applied",
-        BezelType: "fluted");
+        BezelType: "fluted",
+        ZodiacSign: "none");
 
     [Fact]
     public void ValidConfiguration_Passes()
@@ -27,7 +28,7 @@ public class PricingServiceTests
     {
         var quote = CreateService().CreateQuote(ValidConfiguration());
 
-        // 4800 base + 850 fluted + 350 sunburst + 1200 oyster.
+        // 4800 base + 850 fluted + 350 sunburst + 1200 oyster (+ 0 zodiac none).
         Assert.Equal(7200m, quote.Total);
         Assert.Equal(quote.BasePrice + quote.Lines.Sum(l => l.Price), quote.Total);
     }
@@ -49,6 +50,40 @@ public class PricingServiceTests
 
         Assert.False(CreateService().TryValidate(mismatched, out var error));
         Assert.Contains("brown", error);
+    }
+
+    [Fact]
+    public void EveryZodiacSign_ValidatesAndAddsFlatPremium()
+    {
+        var service = CreateService();
+        string[] signs = ["aries", "taurus", "gemini", "cancer", "leo", "virgo",
+                          "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"];
+
+        foreach (var sign in signs)
+        {
+            var configuration = ValidConfiguration() with { ZodiacSign = sign };
+            Assert.True(service.TryValidate(configuration, out var error), error);
+
+            var quote = service.CreateQuote(configuration);
+            Assert.Equal(450m, quote.Lines.Single(l => l.Component == "zodiacSign").Price);
+            Assert.Equal(7650m, quote.Total); // 7200 baseline + 450 constellation.
+        }
+    }
+
+    [Fact]
+    public void NoneZodiac_IsFree()
+    {
+        var quote = CreateService().CreateQuote(ValidConfiguration());
+        Assert.Equal(0m, quote.Lines.Single(l => l.Component == "zodiacSign").Price);
+    }
+
+    [Fact]
+    public void UnknownZodiacSign_IsRejected()
+    {
+        var tampered = ValidConfiguration() with { ZodiacSign = "ophiuchus" };
+
+        Assert.False(CreateService().TryValidate(tampered, out var error));
+        Assert.Contains("zodiacSign", error);
     }
 
     [Fact]

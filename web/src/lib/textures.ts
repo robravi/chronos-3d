@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import type { ZodiacSign } from "./catalog";
+import { ZODIAC_CONSTELLATIONS, ZODIAC_STYLES } from "./zodiac";
 
 /**
  * Procedural canvas textures — zero network weight, generated once and cached.
@@ -63,8 +65,14 @@ export function sunburstTexture(inner: string, outer: string, strokeAlpha = 0.16
 export function dialTexture(
   name: string,
   def: { inner: string; outer: string; sunburst: boolean; print: string },
+  zodiacSign: ZodiacSign = "none",
 ): THREE.CanvasTexture {
-  return makeTexture(`dial:${name}`, 1024, (ctx, size) => {
+  return makeTexture(`dial:${name}:${zodiacSign}`, 1024, (ctx, size) => {
+    if (zodiacSign !== "none") {
+      drawCelestialFace(ctx, size, zodiacSign, def);
+      return;
+    }
+
     const c = size / 2;
 
     if (def.sunburst) {
@@ -92,32 +100,198 @@ export function dialTexture(
       ctx.fillRect(0, 0, size, size);
     }
 
-    // Minute track.
-    ctx.strokeStyle = def.print;
-    for (let i = 0; i < 60; i++) {
-      const angle = (i / 60) * Math.PI * 2;
-      const isFiveMinute = i % 5 === 0;
-      const inner = c * (isFiveMinute ? 0.88 : 0.91);
-      const outer = c * 0.945;
-      ctx.lineWidth = isFiveMinute ? 4 : 2;
+    drawMinuteTrack(ctx, size, def.print, 1);
+    drawBrandPrint(ctx, size, def.print);
+  });
+}
+
+function drawMinuteTrack(ctx: CanvasRenderingContext2D, size: number, ink: string, alpha: number) {
+  const c = size / 2;
+  ctx.strokeStyle = ink;
+  ctx.globalAlpha = alpha;
+  for (let i = 0; i < 60; i++) {
+    const angle = (i / 60) * Math.PI * 2;
+    const isFiveMinute = i % 5 === 0;
+    const inner = c * (isFiveMinute ? 0.88 : 0.91);
+    const outer = c * 0.945;
+    ctx.lineWidth = isFiveMinute ? 4 : 2;
+    ctx.beginPath();
+    ctx.moveTo(c + Math.cos(angle) * inner, c + Math.sin(angle) * inner);
+    ctx.lineTo(c + Math.cos(angle) * outer, c + Math.sin(angle) * outer);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawBrandPrint(ctx: CanvasRenderingContext2D, size: number, ink: string) {
+  const c = size / 2;
+  ctx.fillStyle = ink;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `500 ${size * 0.052}px Georgia, serif`;
+  ctx.fillText("CHRONOS", c, c - size * 0.16);
+  ctx.font = `400 ${size * 0.026}px Georgia, serif`;
+  ctx.globalAlpha = 0.85;
+  ctx.fillText("G E N È V E", c, c - size * 0.115);
+  ctx.fillText("AUTOMATIC", c, c + size * 0.17);
+  ctx.globalAlpha = 1;
+}
+
+/** Deterministic PRNG so the starfield is identical across renders (QA/studio frames). */
+function mulberry32(seed: number) {
+  return () => {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Sink a dial color toward deep space, keeping its hue so the dial-color choice still tints the night. */
+function toNight(hex: string, keep: number): string {
+  const value = parseInt(hex.slice(1), 16);
+  const mix = (channel: number, floor: number) =>
+    Math.round(((value >> channel) & 0xff) * keep + floor * (1 - keep));
+  return `rgb(${mix(16, 6)},${mix(8, 7)},${mix(0, 12)})`;
+}
+
+const CELESTIAL_INK = "#e8e4da";
+
+/**
+ * The celestial dial: the full face becomes a night sky — tinted by the chosen
+ * dial color — with the selected sign's constellation as the single hero,
+ * scaled across the face in its power color. Baked into the dial texture (not
+ * a separate mesh) so it survives the crystal's transmission pass.
+ */
+function drawCelestialFace(
+  ctx: CanvasRenderingContext2D,
+  size: number,
+  sign: keyof typeof ZODIAC_CONSTELLATIONS,
+  def: { inner: string; outer: string; sunburst: boolean; print: string },
+) {
+  const c = size / 2;
+
+  // Night base, hue inherited from the dial color.
+  const base = ctx.createRadialGradient(c, c, 0, c, c, c);
+  base.addColorStop(0, toNight(def.inner, 0.24));
+  base.addColorStop(1, toNight(def.outer, 0.1));
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, size, size);
+
+  // Sunburst dials keep their brushed-from-center finish, subdued — a midnight sunburst.
+  if (def.sunburst) {
+    const rand = mulberry32(7);
+    for (let i = 0; i < 1440; i++) {
+      const angle = (i / 1440) * Math.PI * 2;
+      const alpha = rand() * 0.07;
+      ctx.strokeStyle = rand() > 0.5 ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha})`;
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(c + Math.cos(angle) * inner, c + Math.sin(angle) * inner);
-      ctx.lineTo(c + Math.cos(angle) * outer, c + Math.sin(angle) * outer);
+      ctx.moveTo(c + Math.cos(angle) * 30, c + Math.sin(angle) * 30);
+      ctx.lineTo(c + Math.cos(angle) * c, c + Math.sin(angle) * c);
       ctx.stroke();
     }
+  }
 
-    // Brand print.
-    ctx.fillStyle = def.print;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = `500 ${size * 0.052}px Georgia, serif`;
-    ctx.fillText("CHRONOS", c, c - size * 0.16);
-    ctx.font = `400 ${size * 0.026}px Georgia, serif`;
-    ctx.globalAlpha = 0.85;
-    ctx.fillText("G E N È V E", c, c - size * 0.115);
-    ctx.fillText("AUTOMATIC", c, c + size * 0.17);
-    ctx.globalAlpha = 1;
-  });
+  // Background starfield — deterministic scatter, brighter toward the rim.
+  const rand = mulberry32(42);
+  for (let i = 0; i < 170; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const r = 0.6 + rand() * 1.3;
+    ctx.fillStyle = `rgba(232,228,218,${0.06 + rand() * 0.22})`;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  drawHeroConstellation(ctx, size, sign);
+  drawMinuteTrack(ctx, size, CELESTIAL_INK, 0.75);
+  drawBrandPrint(ctx, size, CELESTIAL_INK);
+}
+
+/**
+ * The chosen sign as the dial's single hero: its constellation scaled across
+ * the face in its power color, the glyph ghosted large behind it, a soft aura
+ * holding the color. One composition, centered — the brand print draws on top,
+ * like a chart engraved beneath the ink. Extent stays inside the applied/Roman
+ * marker ring (0.77 of face radius).
+ */
+function drawHeroConstellation(
+  ctx: CanvasRenderingContext2D,
+  size: number,
+  sign: keyof typeof ZODIAC_CONSTELLATIONS,
+) {
+  const { stars, lines } = ZODIAC_CONSTELLATIONS[sign];
+  const { color, glyph } = ZODIAC_STYLES[sign];
+  const c = size / 2;
+  const ext = c * 0.42;
+
+  ctx.save();
+  ctx.translate(c, c);
+
+  // Soft aura — the whole night sky leans toward the power color.
+  const aura = ctx.createRadialGradient(0, 0, 0, 0, 0, c * 0.85);
+  aura.addColorStop(0, `${color}1e`);
+  aura.addColorStop(1, `${color}00`);
+  ctx.fillStyle = aura;
+  ctx.beginPath();
+  ctx.arc(0, 0, c * 0.85, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Ghost glyph — engraved watermark under the star figure.
+  ctx.fillStyle = color;
+  ctx.globalAlpha = 0.13;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `400 ${ext * 1.7}px Georgia, serif`;
+  ctx.fillText(glyph, 0, 0);
+
+  // Connectors.
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = 0.5;
+  ctx.lineWidth = 3;
+  ctx.lineCap = "round";
+  for (const [a, b] of lines) {
+    ctx.beginPath();
+    ctx.moveTo(stars[a][0] * ext, -stars[a][1] * ext);
+    ctx.lineTo(stars[b][0] * ext, -stars[b][1] * ext);
+    ctx.stroke();
+  }
+
+  // Stars: colored halo, white-hot core; bright stars get a 4-point sparkle.
+  ctx.globalAlpha = 1;
+  for (const [x, y, mag = 0.6] of stars) {
+    const sx = x * ext;
+    const sy = -y * ext;
+    const r = 5 + mag * 9;
+    const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * 3.2);
+    halo.addColorStop(0, `${color}77`);
+    halo.addColorStop(1, `${color}00`);
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(sx, sy, r * 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fffdf6";
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fill();
+    if (mag >= 0.9) {
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.7;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(sx - r * 3.4, sy);
+      ctx.lineTo(sx + r * 3.4, sy);
+      ctx.moveTo(sx, sy - r * 3.4);
+      ctx.lineTo(sx, sy + r * 3.4);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  ctx.restore();
 }
 
 /* ---------- Dial: radial anisotropy map (highlight sweeps as camera orbits) ---------- */

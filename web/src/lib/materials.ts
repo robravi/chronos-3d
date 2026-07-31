@@ -119,10 +119,12 @@ const DARK_RHODIUM: MetalDef = {
 /**
  * On-dial accents (markers, hands) are dial-aware: polished steel vanishes
  * against opaline white, so light dials get dark rhodium instead. Rose gold
- * keeps its warmth — it carries enough contrast on any dial.
+ * keeps its warmth — it carries enough contrast on any dial. A celestial
+ * (zodiac) dial is a night sky regardless of dial color, so dark rhodium
+ * would vanish — those always take a light metal.
  */
-export function dialAccentFor(material: CaseMaterial, dial: DialColor): MetalDef {
+export function dialAccentFor(material: CaseMaterial, dial: DialColor, celestial = false): MetalDef {
   if (material === "roseGold") return CASE_MATERIAL_DEFS.roseGold;
-  if (dial === "opalineWhite") return DARK_RHODIUM;
+  if (dial === "opalineWhite" && !celestial) return DARK_RHODIUM;
   return CASE_MATERIAL_DEFS.steel;
 }

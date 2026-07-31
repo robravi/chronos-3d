@@ -144,6 +144,7 @@ export function WatchModel() {
           color={config.dialColor}
           markerStyle={config.markerStyle}
           caseMaterial={config.caseMaterial}
+          zodiacSign={config.zodiacSign}
           onSelect={() => setFocusPart("dial")}
         />
         <Hands caseMaterial={config.caseMaterial} dialColor={config.dialColor} />

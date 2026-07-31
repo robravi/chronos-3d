@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EditionCard } from "@/components/collection/EditionCard";
-import { EDITIONS } from "@/lib/editions";
+import { editionsFor, type Edition } from "@/lib/editions";
 
 export const metadata: Metadata = {
   title: "Chronos — The Collection",
@@ -13,6 +13,40 @@ export const metadata: Metadata = {
     images: ["/editions/regate.png"],
   },
 };
+
+/** One audience's grid: hairlined heading in the house language, then four cards. */
+function CollectionSection({
+  id,
+  title,
+  editions,
+  priority = false,
+}: {
+  id: string;
+  title: string;
+  editions: Edition[];
+  priority?: boolean;
+}) {
+  return (
+    <section aria-labelledby={id} className="mx-auto max-w-7xl px-6 md:px-10">
+      <div className="flex items-center gap-6 pt-14">
+        <span aria-hidden className="h-px w-10 bg-gold/40" />
+        <h2
+          id={id}
+          className="shrink-0 font-serif text-xl uppercase tracking-[0.3em] text-ivory md:text-2xl"
+        >
+          {title}
+        </h2>
+        <span aria-hidden className="h-px flex-1 bg-ivory/10" />
+      </div>
+
+      <div className="grid grid-cols-1 gap-x-8 gap-y-14 pt-10 sm:grid-cols-2 lg:grid-cols-4">
+        {editions.map((edition) => (
+          <EditionCard key={edition.slug} edition={edition} priority={priority} />
+        ))}
+      </div>
+    </section>
+  );
+}
 
 /**
  * The brand landing page: a collection grid in the reference site's language —
@@ -50,16 +84,11 @@ export default function Collection() {
         </p>
       </section>
 
-      {/* Grid. */}
-      <section
-        aria-label="Timepieces"
-        className="mx-auto grid max-w-7xl grid-cols-1 gap-x-8 gap-y-14 px-6 py-14 sm:grid-cols-2
-                   md:px-10 lg:grid-cols-4"
-      >
-        {EDITIONS.map((edition, index) => (
-          <EditionCard key={edition.slug} edition={edition} priority={index < 4} />
-        ))}
-      </section>
+      {/* Him / Her sections. */}
+      <div className="pb-14">
+        <CollectionSection id="for-him" title="For Him" editions={editionsFor("him")} priority />
+        <CollectionSection id="for-her" title="For Her" editions={editionsFor("her")} />
+      </div>
 
       {/* Foot — the oversized baseline-cropped wordmark. */}
       <div aria-hidden className="select-none overflow-hidden pt-10">

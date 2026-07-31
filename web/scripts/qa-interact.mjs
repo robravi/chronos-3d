@@ -22,7 +22,7 @@ await page.goto(base, { waitUntil: "networkidle2", timeout: 60_000 });
 await wait(8000);
 
 // 1. Select Rose Gold + Alligator, verify URL mirror.
-await page.click('button[aria-label="Rose Gold"]');
+await page.click('button[aria-label^="Rose Gold"]');
 await wait(700);
 const pills = await page.$$("button");
 for (const pill of pills) {

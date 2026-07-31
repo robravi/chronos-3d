@@ -34,6 +34,7 @@ public sealed class PricingService
             ("dialColor", configuration.DialColor),
             ("markerStyle", configuration.MarkerStyle),
             ("bezelType", configuration.BezelType),
+            ("zodiacSign", configuration.ZodiacSign),
         };
 
         foreach (var (component, option) in checks)
@@ -69,6 +70,7 @@ public sealed class PricingService
             Line("bezelType", configuration.BezelType),
             Line("dialColor", configuration.DialColor),
             Line("markerStyle", configuration.MarkerStyle),
+            Line("zodiacSign", configuration.ZodiacSign),
             Line("strapType", configuration.StrapType),
             Line("strapColor", configuration.StrapColor),
         };

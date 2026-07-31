@@ -40,7 +40,7 @@ export default async function Atelier({
   return (
     <main
       className="flex h-dvh w-full flex-col overflow-hidden bg-[#060607]
-                 md:grid md:grid-cols-[minmax(0,1fr)_400px]"
+                 md:grid md:grid-cols-[minmax(0,1fr)_400px] md:grid-rows-[minmax(0,1fr)]"
     >
       {/* Stage — the watch is always centered in this wrapper. */}
       <section className="relative min-h-0 flex-1 md:h-full" aria-label="Watch preview">

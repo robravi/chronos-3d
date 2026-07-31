@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three-stdlib";
-import type { CaseMaterial, DialColor, MarkerStyle } from "@/lib/catalog";
+import type { CaseMaterial, DialColor, MarkerStyle, ZodiacSign } from "@/lib/catalog";
 import { dialAccentFor, DIAL_DEFS } from "@/lib/materials";
 import { dialTexture, radialAnisotropyMap } from "@/lib/textures";
 import { useAnimatedMaterial } from "./useAnimatedMaterial";
@@ -12,6 +12,7 @@ interface DialProps {
   color: DialColor;
   markerStyle: MarkerStyle;
   caseMaterial: CaseMaterial;
+  zodiacSign: ZodiacSign;
   onSelect?: () => void;
 }
 
@@ -20,9 +21,10 @@ const ROMAN = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", 
 const MARKER_RADIUS = 0.54;
 const MARKER_Y = 0.2;
 
-export function Dial({ color, markerStyle, caseMaterial, onSelect }: DialProps) {
+export function Dial({ color, markerStyle, caseMaterial, zodiacSign, onSelect }: DialProps) {
   const def = DIAL_DEFS[color];
-  const accent = useAnimatedMaterial(dialAccentFor(caseMaterial, color));
+  const celestial = zodiacSign !== "none";
+  const accent = useAnimatedMaterial(dialAccentFor(caseMaterial, color, celestial));
 
   const batonGeometry = useMemo(() => new RoundedBoxGeometry(0.05, 0.02, 0.16, 2, 0.008), []);
   const barGeometry = useMemo(() => new RoundedBoxGeometry(0.024, 0.02, 0.15, 2, 0.007), []);
@@ -35,17 +37,19 @@ export function Dial({ color, markerStyle, caseMaterial, onSelect }: DialProps) 
       }}
     >
       {/* Face. Sunburst dials get a radial anisotropy map so the highlight
-          sweeps around the dial as the camera orbits. */}
+          sweeps around the dial as the camera orbits. The zodiac star chart is
+          baked into the face texture — printed on the dial, not layered above,
+          so it reads correctly through the crystal's transmission pass. */}
       <mesh position={[0, 0.18, 0]} rotation={[0, Math.PI / 2, 0]}>
         <cylinderGeometry args={[0.7, 0.7, 0.02, 96]} />
         <meshPhysicalMaterial
-          key={color}
-          map={dialTexture(color, def)}
-          roughness={def.roughness}
-          metalness={def.metalness}
+          key={`${color}:${zodiacSign}`}
+          map={dialTexture(color, def, zodiacSign)}
+          roughness={celestial ? 0.5 : def.roughness}
+          metalness={celestial ? 0.3 : def.metalness}
           anisotropy={def.sunburst ? 1 : 0}
           anisotropyMap={def.sunburst ? radialAnisotropyMap() : null}
-          envMapIntensity={def.sunburst ? 1.1 : 0.6}
+          envMapIntensity={celestial ? 0.85 : def.sunburst ? 1.1 : 0.6}
         />
       </mesh>
 

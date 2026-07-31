@@ -33,6 +33,21 @@
       "plain": { "label": "Polished", "price": 0 },
       "fluted": { "label": "Fluted", "price": 850 },
       "tachymeter": { "label": "Tachymeter", "price": 500 }
+    },
+    "zodiacSign": {
+      "none": { "label": "None", "price": 0 },
+      "aries": { "label": "Aries", "price": 450 },
+      "taurus": { "label": "Taurus", "price": 450 },
+      "gemini": { "label": "Gemini", "price": 450 },
+      "cancer": { "label": "Cancer", "price": 450 },
+      "leo": { "label": "Leo", "price": 450 },
+      "virgo": { "label": "Virgo", "price": 450 },
+      "libra": { "label": "Libra", "price": 450 },
+      "scorpio": { "label": "Scorpio", "price": 450 },
+      "sagittarius": { "label": "Sagittarius", "price": 450 },
+      "capricorn": { "label": "Capricorn", "price": 450 },
+      "aquarius": { "label": "Aquarius", "price": 450 },
+      "pisces": { "label": "Pisces", "price": 450 }
     }
   },
   "strapColorsByType": {
