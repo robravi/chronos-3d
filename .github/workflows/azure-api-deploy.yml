@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 env:
-  AZURE_WEBAPP_NAME: chronos-api # App Service name (F1 free tier)
+  AZURE_WEBAPP_NAME: chronos-api-robravi # App Service name (F1 free tier)
   DOTNET_VERSION: "10.0.x"
 
 jobs:
